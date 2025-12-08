@@ -2,7 +2,11 @@
 
 import { Loader2, Download, Share2 } from "lucide-react"
 
-export function ResultView({ result, isGenerating, type }) {
+export function ResultView({ result, isGenerating, type }: {
+  result: any;
+  isGenerating: boolean;
+  type: string;
+}) {
   if (isGenerating) {
     return (
       <div className="flex items-center justify-center min-h-96 rounded-2xl bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-xl border border-border/50">
@@ -31,23 +35,64 @@ export function ResultView({ result, isGenerating, type }) {
     )
   }
 
+  console.log("Result object:", result);
+
+  if (result?.error) {
+    return (
+      <div className="flex items-center justify-center min-h-96 rounded-2xl bg-destructive/5 border border-destructive/20">
+        <div className="text-center space-y-2 p-6">
+          <p className="text-destructive font-semibold">Generation Failed</p>
+          <p className="text-sm text-muted-foreground">{result.error}</p>
+        </div>
+      </div>
+    )
+  }
+
+  const mediaUrl = result?.result?.imageUrl || result?.result?.videoUrl || result?.result?.audioUrl || result?.result?.modelUrl || result?.result?.imageData || result?.result?.videoData
+  console.log("Media URL:", mediaUrl);
   return (
     <div className="space-y-4">
-      <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-xl border border-border/50 p-8 min-h-96 flex items-center justify-center">
-        <div className="text-center space-y-4">
-          <div className="w-48 h-48 mx-auto rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
-            <p className="text-muted-foreground text-sm">
-              {type === "image" && "🖼️ Image Preview"}
-              {type === "video" && "🎬 Video Preview"}
-              {type === "audio" && "🔊 Audio Player"}
-              {type === "3d" && "📦 3D Model"}
-            </p>
+      <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-xl border border-border/50 p-2 min-h-96">
+        {mediaUrl ? (
+          <div className="relative w-full h-full">
+            {type === "image" && (
+              <img 
+                src={mediaUrl.startsWith('data:') ? mediaUrl : `data:image/png;base64,${mediaUrl}`}
+                alt={result.prompt}
+                className="w-full h-auto rounded-lg object-contain"
+              />
+            )}
+            {type === "video" && (
+              <video 
+                src={mediaUrl} 
+                controls 
+                className="w-full h-auto rounded-lg"
+              />
+            )}
+            {type === "audio" && (
+              <div className="flex items-center justify-center min-h-96">
+                <audio src={mediaUrl} controls className="w-full max-w-md" />
+              </div>
+            )}
+            {type === "3d" && (
+              <div className="flex items-center justify-center min-h-96">
+                <p className="text-muted-foreground">3D viewer coming soon...</p>
+              </div>
+            )}
           </div>
-          <div>
-            <p className="font-semibold text-foreground text-sm">{result.model}</p>
-            <p className="text-xs text-muted-foreground mt-1">Backend: {result.backend}</p>
+        ) : (
+          <div className="flex items-center justify-center min-h-96">
+            <div className="text-center space-y-4">
+              <div className="w-48 h-48 mx-auto rounded-lg bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center">
+                <p className="text-muted-foreground text-sm">Processing...</p>
+              </div>
+              <div>
+                <p className="font-semibold text-foreground text-sm">{result.model}</p>
+                <p className="text-xs text-muted-foreground mt-1">Backend: {result.backend}</p>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <div className="flex gap-3">
