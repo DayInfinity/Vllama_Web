@@ -35,6 +35,8 @@ export function ResultView({ result, isGenerating, type }: {
     )
   }
 
+  console.log("Result object:", result);
+
   if (result?.error) {
     return (
       <div className="flex items-center justify-center min-h-96 rounded-2xl bg-destructive/5 border border-destructive/20">
@@ -46,8 +48,8 @@ export function ResultView({ result, isGenerating, type }: {
     )
   }
 
-  const mediaUrl = result?.result?.imageUrl || result?.result?.videoUrl || result?.result?.audioUrl || result?.result?.modelUrl || result?.result?.imageData
-
+  const mediaUrl = result?.result?.imageUrl || result?.result?.videoUrl || result?.result?.audioUrl || result?.result?.modelUrl || result?.result?.imageData || result?.result?.videoData
+  console.log("Media URL:", mediaUrl);
   return (
     <div className="space-y-4">
       <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-xl border border-border/50 p-2 min-h-96">
