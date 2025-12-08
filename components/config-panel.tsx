@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
 import { Zap, Cloud } from "lucide-react"
+import { NextResponse } from "next/server"
 
 const models = {
   image: ["Flux Realism", "Stable Diffusion 3", "DALL-E Style"],
@@ -23,15 +24,39 @@ export function ConfigPanel({ generationType, onGenerate, onGenerating }) {
 
     onGenerating()
 
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 2000))
+    try {
+      const response = await fetch(`/api/${generationType}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          prompt,
+          model: selectedModel,
+          useKaggle: backend === 'remote',
+        }),
+      })
 
-    onGenerate({
-      prompt,
-      model: selectedModel,
-      backend,
-      type: generationType,
-    })
+      if (!response.ok) {
+        throw new Error('Failed to call backend')
+      }
+
+      const data = await response.json()
+
+      onGenerate({
+        prompt,
+        model: selectedModel,
+        backend,
+        type: generationType,
+        result: data,
+      })
+    } catch (error) {
+      onGenerate({
+        prompt,
+        model: selectedModel,
+        backend,
+        type: generationType,
+        error: error instanceof Error ? error.message : 'Unknown error',
+      })
+    }
   }
 
   return (
@@ -62,11 +87,10 @@ export function ConfigPanel({ generationType, onGenerate, onGenerating }) {
             <button
               key={id}
               onClick={() => setBackend(id)}
-              className={`flex items-center justify-center gap-2 py-3 rounded-lg border transition-all ${
-                backend === id
+              className={`flex items-center justify-center gap-2 py-3 rounded-lg border transition-all ${backend === id
                   ? "border-primary bg-primary/10 text-primary"
                   : "border-border/50 bg-card text-muted-foreground hover:border-primary/30"
-              }`}
+                }`}
             >
               <Icon className="w-4 h-4" />
               <span className="text-sm font-medium">{label}</span>
