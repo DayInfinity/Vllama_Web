@@ -7,7 +7,7 @@ import { ResultView } from "@/components/result-view"
 import { ChevronLeft } from "lucide-react"
 import Link from "next/link"
 
-export function StudioClient() {
+function StudioContent() {
   const searchParams = useSearchParams()
   const generationType = searchParams.get("type") || "image"
 
@@ -35,20 +35,30 @@ export function StudioClient() {
 
       <div className="max-w-7xl mx-auto px-4 py-12">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          <Suspense fallback={<div>Loading...</div>}>
-            <ConfigPanel
-              generationType={generationType}
-              onGenerate={(result) => {
-                setResult(result)
-                setIsGenerating(false)
-              }}
-              onGenerating={() => setIsGenerating(true)}
-            />
-          </Suspense>
+          <ConfigPanel
+            generationType={generationType}
+            onGenerate={(result) => {
+              setResult(result)
+              setIsGenerating(false)
+            }}
+            onGenerating={() => setIsGenerating(true)}
+          />
 
           <ResultView result={result} isGenerating={isGenerating} type={generationType} />
         </div>
       </div>
     </main>
+  )
+}
+
+export function StudioClient() {
+  return (
+    <Suspense fallback={
+      <main className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-muted-foreground">Loading studio...</div>
+      </main>
+    }>
+      <StudioContent />
+    </Suspense>
   )
 }
