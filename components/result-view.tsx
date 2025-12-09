@@ -48,8 +48,15 @@ export function ResultView({ result, isGenerating, type }: {
     )
   }
 
+  const audioBase64 = result?.result?.audioData;
+  if (type === "audio" && audioBase64) {
+    result.result.audioUrl = `data:audio/wav;base64,${audioBase64}`;
+    console.log("Constructed audio URL from base64 data.");
+  }
+
   const mediaUrl = result?.result?.imageUrl || result?.result?.videoUrl || result?.result?.audioUrl || result?.result?.modelUrl || result?.result?.imageData || result?.result?.videoData
   console.log("Media URL:", mediaUrl);
+  
   return (
     <div className="space-y-4">
       <div className="rounded-2xl overflow-hidden bg-gradient-to-br from-card/50 to-card/30 backdrop-blur-xl border border-border/50 p-2 min-h-96">
